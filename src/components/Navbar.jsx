@@ -113,6 +113,12 @@ export default function Navbar() {
             >
               How it Works
             </Link>
+            <Link
+              to="/about"
+              className={`text-xs lg:text-sm font-semibold px-3 py-1.5 rounded-xl transition-all ${location.pathname === '/about' ? 'bg-white text-[#302ae6] shadow-xs font-bold' : 'text-slate-700 hover:text-[#302ae6]'}`}
+            >
+              About Us
+            </Link>
           </nav>
 
         {/* Right: Actions, Credits, Auth, Icons */}
@@ -262,6 +268,13 @@ export default function Navbar() {
             }`}
           >
             How it Works
+          </Link>
+          <Link
+            to="/about"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`block px-3 py-2 rounded-xl text-sm font-semibold transition ${location.pathname === '/about' ? 'bg-indigo-50 text-[#302ae6] font-bold' : 'text-slate-700 hover:bg-slate-50'}`}
+          >
+            About Us
           </Link>
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
             <Link

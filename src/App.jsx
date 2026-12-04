@@ -11,6 +11,7 @@ import SignupPage from './pages/SignupPage';
 import PostSkillPage from './pages/PostSkillPage';
 import WorkspacePage from './pages/WorkspacePage';
 import ContactPage from './pages/ContactPage';
+import AboutPage from './pages/AboutPage';
 import { PrivacyPolicyPage, TermsOfServicePage } from './pages/PolicyPages';
 import AdminPage from './pages/AdminPage';
 import { ThemeProvider } from './theme.jsx';
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-of-service" element={<TermsOfServicePage />} />
           <Route path="/contact-us" element={<ContactPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<HomePage />} />
         </Route>
       </Routes>
