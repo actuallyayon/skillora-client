@@ -291,7 +291,7 @@ export default function SignupPage() {
                     className="mt-0.5 w-4 h-4 rounded text-[#302ae6] focus:ring-[#302ae6]/30 border-slate-300"
                   />
                   <span>
-                    I agree to the <a href="#terms" className="text-[#302ae6] underline">Terms of Service</a> and the <span className="font-semibold text-slate-800">Community Honor Code</span> (zero cash transactions; pure peer reciprocity).
+                    I agree to the <Link to="/terms-of-service" target="_blank" rel="noopener" className="text-[#302ae6] underline">Terms of Service</Link> and the <Link to="/terms-of-service#community-conduct" target="_blank" rel="noopener" className="text-[#302ae6] underline">Community Honor Code</Link>.
                   </span>
                 </label>
               </div>
