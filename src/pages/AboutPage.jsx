@@ -15,6 +15,7 @@ const developers = [
     name: 'Emama Jahan Naza',
     role: 'Frontend Developer',
     image: 'https://i.ibb.co/jZr9QG8T/skillora-developer-naza.jpg',
+    portrait: true,
     linkedin: 'https://www.linkedin.com/in/emamanaza/',
     github: 'https://github.com/emamanaza',
   },
@@ -30,7 +31,7 @@ const developers = [
 function DeveloperCard({ developer }) {
   return <article className="about-developer-card">
     <div className="about-photo-wrap">
-      <img src={developer.image} alt={developer.name} loading="lazy" decoding="async" className="about-developer-photo" />
+      <img src={developer.image} alt={developer.name} loading="lazy" decoding="async" className={`about-developer-photo${developer.portrait ? ' about-developer-photo--portrait' : ''}`} />
     </div>
     <div className="about-developer-details">
       <p className="about-role">{developer.role}</p>

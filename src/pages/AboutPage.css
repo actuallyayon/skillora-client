@@ -18,6 +18,7 @@
 .about-developer-card { overflow: hidden; border: 1px solid #e1e5f0; border-radius: 24px; background: rgba(255, 255, 255, .82); box-shadow: 0 12px 32px rgba(32, 41, 94, .06); backdrop-filter: blur(16px); }
 .about-photo-wrap { aspect-ratio: 1.2; overflow: hidden; background: #e8eafb; }
 .about-developer-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform .45s ease; }
+.about-developer-photo--portrait { object-position: center top; }
 .about-developer-card:hover .about-developer-photo { transform: scale(1.035); }
 .about-developer-details { padding: 24px; }
 .about-role { color: #4f46e5; font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
