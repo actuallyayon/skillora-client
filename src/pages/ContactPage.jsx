@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, Bug, Copy, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
 import InformationPage from '../components/InformationPage';
+import { apiRequest } from '../auth';
 
 const configuredEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || '';
 const supportEmail = /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(configuredEmail) ? configuredEmail : '';
@@ -20,8 +21,9 @@ function ContactForm({ topic }) {
   const [status, setStatus] = useState('');
   const preview = useRef(null);
 
-  function prepareMessage(event) {
+  async function prepareMessage(event) {
     event.preventDefault();
+    const form = event.currentTarget;
     const fields = new FormData(event.currentTarget);
     const name = fields.get('name').trim();
     const email = fields.get('email').trim();
@@ -32,11 +34,14 @@ function ContactForm({ topic }) {
       event.currentTarget.elements.namedItem(name ? 'message' : 'name').focus();
       return;
     }
-    setDraft({
-      subject: `Skillora — ${selectedTopic}`,
-      body: [message, name, email].filter(Boolean).join('\r\n\r\n'),
-    });
-    setStatus('Your message is ready.');
+    try {
+      await apiRequest('/contact', { method: 'POST', body: JSON.stringify({ name, email, topic: fields.get('topic'), message }) });
+      setDraft({ subject: `Skillora — ${selectedTopic}`, body: [message, name, email].filter(Boolean).join('\r\n\r\n') });
+      setStatus('Message sent. Skillora support will review it from the admin dashboard.');
+      form.reset();
+    } catch (error) {
+      setStatus(error.message);
+    }
   }
 
   async function copyDraft() {
@@ -54,9 +59,9 @@ function ContactForm({ topic }) {
 
   return (
     <section aria-labelledby="contact-form-title" className="min-w-0 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-8">
-      <h2 id="contact-form-title" className="text-xl font-bold text-slate-950">Prepare a message</h2>
+      <h2 id="contact-form-title" className="text-xl font-bold text-slate-950">Send a message to Skillora support</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">
-        {supportEmail ? 'Write your message here, then open it in your email app to send it.' : 'This preview lets you draft and copy a message for sharing through another channel.'}
+        Your message is delivered securely to the Skillora support queue.
       </p>
       <form className="mt-6 grid gap-4" onSubmit={prepareMessage} onInput={() => { setDraft(null); setStatus(''); }}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -80,7 +85,7 @@ function ContactForm({ topic }) {
           <textarea className={`${inputClass} min-h-32 resize-y`} name="message" rows={5} maxLength={1800} required aria-describedby="contact-message-hint" placeholder="How can we help?" />
         </label>
         <p id="contact-message-hint" className="-mt-2 text-sm text-slate-600">Leave passwords and other private credentials out of your message.</p>
-        <button className={`${buttonClass} bg-[#4338ca] text-white hover:bg-[#3730a3]`} type="submit"><Mail size={17} aria-hidden="true" /> Prepare message</button>
+        <button className={`${buttonClass} bg-[#4338ca] text-white hover:bg-[#3730a3]`} type="submit"><Mail size={17} aria-hidden="true" /> Send message</button>
       </form>
       {status && <p className="mt-4 text-sm font-semibold text-slate-700" role="status">{status}</p>}
       {draft && (

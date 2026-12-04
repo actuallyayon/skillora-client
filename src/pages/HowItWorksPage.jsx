@@ -33,9 +33,6 @@ export default function HowItWorksPage() {
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState(0);
 
-  // Video walkthrough modal state
-  const [videoModalOpen, setVideoModalOpen] = useState(false);
-
   // Calculated values for velocity simulator
   const monthlyCredits = hoursPerWeek * 4;
   const monthlyHours = hoursPerWeek * 4;
@@ -96,15 +93,6 @@ export default function HowItWorksPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
 
-            <button
-              onClick={() => setVideoModalOpen(true)}
-              className="px-5 py-3.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 text-xs sm:text-sm font-bold rounded-2xl border border-slate-200/80 shadow-2xs transition flex items-center gap-2"
-            >
-              <div className="w-5 h-5 rounded-full bg-indigo-50 text-[#302ae6] flex items-center justify-center">
-                <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
-              </div>
-              <span>2 Min Product Walkthrough</span>
-            </button>
           </div>
 
           {/* Trust Floating Pills */}
@@ -666,7 +654,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* Video Walkthrough Modal */}
-      {videoModalOpen && (
+      {false && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4 relative">
             <button

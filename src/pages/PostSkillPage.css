@@ -164,3 +164,27 @@
   .studio-form { gap: 22px; }
   .studio-form-actions button { flex: 1 1 auto; }
 }
+
+/* Match the shared Skillora type scale and glass surfaces. */
+.skill-studio, .skill-studio :is(input, select, textarea, button) { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
+.skill-studio { font-size: 14px; color: #172033; background: radial-gradient(circle at 15% 0%, #e9eafd, transparent 36rem), #f6f8fc; }
+.studio-container { max-width: 1320px; }
+.studio-layout { grid-template-columns: minmax(0, 1.35fr) minmax(320px, .9fr); }
+.studio-card { background: #ffffffd9; border: 1px solid #d9e0ee; border-radius: 20px; backdrop-filter: blur(18px); }
+.studio-form { gap: 22px; padding: clamp(22px, 2vw, 32px); }
+.studio-form h1 { font-size: clamp(2rem, 2.8vw, 3rem); font-weight: 800; color: #111827; }
+.studio-field > input, .studio-field select, .studio-field textarea, .studio-tag-field { background: #f7f8fd; color: #172033; border: 1px solid #cbd5e1; }
+.studio-field > input::placeholder, .studio-field textarea::placeholder, .studio-tag-field input::placeholder { color: #8492a8; }
+.studio-cover { background: radial-gradient(circle at 80% 10%, #6b5ced 0%, transparent 45%), linear-gradient(135deg, #171e39, #30248c); }
+.studio-preview-heading h2 { color: #334155; }
+.studio-form-actions button:disabled { opacity: .6; cursor: wait; }
+.studio-field-help { color: var(--studio-muted); font-size: .8125rem; line-height: 1.5; }
+html.dark .skill-studio { --studio-ink: #f1f5f9; --studio-muted: #b5c0d1; --studio-soft: #1e293b; --studio-lilac: #26344b; --studio-green: #6ee7b7; background: radial-gradient(circle at 10% 0%, #252357, transparent 35rem), #0b1220; color: #f1f5f9; }
+html.dark .skill-studio .studio-card { background: #172033e0 !important; border-color: #334155; color: #f1f5f9; }
+html.dark .skill-studio .studio-form h1, html.dark .skill-studio .studio-listing h3 { color: #f8fafc !important; }
+html.dark .skill-studio :is(.studio-form header p, .studio-field-heading > span, .studio-preview-heading h2, .studio-mentor p, .studio-description) { color: #cbd5e1 !important; }
+html.dark .skill-studio :is(input, select, textarea, .studio-tag-field) { background: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+html.dark .skill-studio :is(input, textarea)::placeholder { color: #94a3b8 !important; }
+html.dark .skill-studio .studio-balance { background: #1e293b; color: #f1f5f9; }
+html.dark .skill-studio .studio-cover { background: radial-gradient(circle at 80% 10%, #5b4cbb, transparent 45%), linear-gradient(135deg, #171e39, #30248c); }
+@media (max-width: 850px) { .studio-layout { grid-template-columns: minmax(0, 1fr); } }

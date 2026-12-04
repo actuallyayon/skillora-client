@@ -20,16 +20,18 @@ import {
   Repeat 
 } from 'lucide-react';
 import SkilloraLogo from '../components/SkilloraLogo';
+import { signUpEmail, useSocialSignIn } from '../auth';
 
 export default function SignupPage() {
   const navigate = useNavigate();
-  const [fullName, setFullName] = useState('Alex Morgan');
-  const [email, setEmail] = useState('alex@example.com');
-  const [password, setPassword] = useState('SuperSecureP@ss123');
-  const [confirmPassword, setConfirmPassword] = useState('SuperSecureP@ss123');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // Skill tags state
   const availableSkills = [
@@ -67,16 +69,13 @@ export default function SignupPage() {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      alert(`Account created successfully for ${fullName}! 50 Welcome Credits have been added to your Skillora wallet.`);
-      navigate('/');
-    }, 900);
+    setError('');
+    signUpEmail(fullName.trim(), email.trim(), password)
+      .then(() => navigate('/profile'))
+      .catch((requestError) => { setError(requestError.message); setLoading(false); });
   };
 
-  const handleOAuth = (provider) => {
-    alert(`Signing up with ${provider}... Ready to link with Better Auth!`);
-  };
+  const { signIn, pending: socialPending, error: socialError } = useSocialSignIn();
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f4f6fb] flex items-center justify-center p-4 sm:p-6 lg:p-10">
@@ -112,11 +111,13 @@ export default function SignupPage() {
               </Link>
             </div>
 
+            {(socialError || error) && <p role="alert" className="mb-3 text-sm text-rose-700">{socialError || error}</p>}
             {/* Social Logins */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
               <button
                 type="button"
-                onClick={() => handleOAuth('Google')}
+                onClick={() => signIn('google')}
+                disabled={socialPending || loading}
                 className="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-sm"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -130,7 +131,8 @@ export default function SignupPage() {
 
               <button
                 type="button"
-                onClick={() => handleOAuth('GitHub')}
+                onClick={() => signIn('github')}
+                disabled={socialPending || loading}
                 className="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700 text-xs sm:text-sm font-semibold transition shadow-sm"
               >
                 <svg className="w-4 h-4 fill-current text-slate-800" viewBox="0 0 24 24">

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Eye, 
   EyeOff, 
@@ -16,29 +16,37 @@ import {
   ArrowRight 
 } from 'lucide-react';
 import SkilloraLogo from '../components/SkilloraLogo';
+import { signInEmail, useSocialSignIn } from '../auth';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('alex@example.com');
-  const [password, setPassword] = useState('SuperSecureP@ss123');
+  const [searchParams] = useSearchParams();
+  const requestedDestination = searchParams.get('next');
+  const destination = requestedDestination?.startsWith('/') && !requestedDestination.startsWith('//') ? requestedDestination : '/profile';
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const signInTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(signInTimer.current), []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    signInTimer.current = setTimeout(() => {
-      navigate('/profile');
-    }, 800);
+    setError('');
+    try {
+      await signInEmail(email, password);
+      navigate(destination);
+    } catch (requestError) {
+      setError(requestError.message);
+      setLoading(false);
+    }
   };
 
-  const handleOAuth = (provider) => {
-    alert(`Connecting with ${provider}... Ready to integrate with Better Auth / OAuth provider!`);
-  };
+  const { signIn, pending: socialPending, error: socialError } = useSocialSignIn(destination);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f4f6fb] flex items-center justify-center p-4 sm:p-6 lg:p-10">
@@ -73,11 +81,13 @@ export default function LoginPage() {
               </button>
             </div>
 
+            {(socialError || error) && <p role="alert" className="mb-3 text-sm text-rose-700">{socialError || error}</p>}
             {/* Social Logins */}
             <div className="grid grid-cols-2 gap-3 mb-6">
               <button
                 type="button"
-                onClick={() => handleOAuth('Google')}
+                onClick={() => signIn('google')}
+                disabled={socialPending || loading}
                 className="flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700 text-sm font-semibold transition shadow-sm"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -91,7 +101,8 @@ export default function LoginPage() {
 
               <button
                 type="button"
-                onClick={() => handleOAuth('GitHub')}
+                onClick={() => signIn('github')}
+                disabled={socialPending || loading}
                 className="flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700 text-sm font-semibold transition shadow-sm"
               >
                 <svg className="w-4 h-4 fill-current text-slate-800" viewBox="0 0 24 24">

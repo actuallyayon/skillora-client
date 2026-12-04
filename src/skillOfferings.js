@@ -15,6 +15,7 @@ export const initialSkillDraft = {
   title: '',
   category: 'Fullstack Dev',
   format: 'live',
+  meetingLink: '',
   tags: [],
   curriculum: '',
   level: 'Advanced',

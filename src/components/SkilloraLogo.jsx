@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export default function SkilloraLogo({ size = 'md', showSubtitle = false, linkToHome = true }) {
+export default function SkilloraLogo({ size = 'md', showSubtitle = false, linkToHome = true, className = '' }) {
   const sizeClasses = {
     sm: 'w-7 h-7 rounded-lg text-sm',
     md: 'w-9 h-9 rounded-xl text-base',
@@ -24,12 +24,12 @@ export default function SkilloraLogo({ size = 'md', showSubtitle = false, linkTo
           strokeLinecap="round" 
           strokeLinejoin="round"
         >
-          <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+          <path d="M4 8h14m0 0-3-3m3 3-3 3M20 16H6m0 0 3-3m-3 3 3 3" />
         </svg>
       </div>
       <div>
         <div className="flex items-center gap-1.5">
-          <span className={`${textClasses[size] || textClasses.md} text-slate-900 tracking-tight font-bold`}>
+          <span className={`${textClasses[size] || textClasses.md} skillora-wordmark tracking-tight font-bold`}>
             Skillora
           </span>
         </div>
@@ -44,11 +44,11 @@ export default function SkilloraLogo({ size = 'md', showSubtitle = false, linkTo
 
   if (linkToHome) {
     return (
-      <Link to="/" className="inline-flex items-center">
+      <Link to="/" className={`inline-flex items-center ${className}`}>
         {Content}
       </Link>
     );
   }
 
-  return Content;
+  return <div className={className}>{Content}</div>;
 }

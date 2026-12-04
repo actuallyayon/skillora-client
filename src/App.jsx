@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -12,12 +12,15 @@ import PostSkillPage from './pages/PostSkillPage';
 import WorkspacePage from './pages/WorkspacePage';
 import ContactPage from './pages/ContactPage';
 import { PrivacyPolicyPage, TermsOfServicePage } from './pages/PolicyPages';
+import AdminPage from './pages/AdminPage';
+import { ThemeProvider } from './theme.jsx';
 
 function PublicLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen flex flex-col bg-[#f6f8fc]">
       <Navbar />
-      <main className="flex-grow"><Outlet /></main>
+      <main key={pathname} className="page-enter flex-grow"><Outlet /></main>
       <Footer />
     </div>
   );
@@ -25,9 +28,10 @@ function PublicLayout() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <ThemeProvider><BrowserRouter>
       <Routes>
         <Route path="/profile/*" element={<WorkspacePage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/explore" element={<ExplorePage />} />
@@ -45,6 +49,6 @@ export default function App() {
           <Route path="*" element={<HomePage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </BrowserRouter></ThemeProvider>
   );
 }

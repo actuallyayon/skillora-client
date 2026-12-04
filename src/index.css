@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 76px;
   }
   
   body {
@@ -12,7 +13,72 @@
     color: #1e293b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+  html.dark body { background-color: #0f172a; color: #e2e8f0; }
+  html.dark .bg-white { background-color: #172033; }
+  html.dark .bg-slate-50, html.dark .bg-\[#f6f8fc\], html.dark .bg-\[#f4f6fb\] { background-color: #0f172a; }
+  html.dark .text-slate-900, html.dark .text-slate-950, html.dark .text-slate-800 { color: #e2e8f0; }
+  html.dark .text-slate-700, html.dark .text-slate-600, html.dark .text-slate-500 { color: #a8b4c7; }
+  html.dark [class*="border-slate-"] { border-color: #334155; }
+
+  .skillora-wordmark {
+    color: #302ae6;
+    font-family: inherit;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  html.dark .skillora-wordmark { color: #8b7cff; }
 }
+
+.scroll-reveal { opacity: 0; transform: translateY(20px); transition: opacity 650ms ease, transform 650ms cubic-bezier(.2,.8,.2,1); }
+.scroll-reveal-visible { opacity: 1; transform: none; }
+.page-enter { animation: page-enter 380ms ease-out both; }
+@keyframes page-enter { from { opacity: .75; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scroll-reveal { opacity: 1; transform: none; transition: none; }
+  .page-enter { animation: none; }
+}
+
+/* Public screens use utility classes for their surfaces. Keep those surfaces readable when the global theme is dark. */
+html.dark body,
+html.dark [class~="bg-[#f6f8fc]"],
+html.dark [class~="bg-[#f4f6fb]"],
+html.dark [class~="bg-[#f6f8fd]"],
+html.dark [class~="bg-[#f8fafc]"] { background-color: #0b1220 !important; color: #e5e7eb; }
+html.dark [class~="bg-white"] { background-color: #172033 !important; color: #e5e7eb; }
+html.dark [class*="bg-white"] { background-color: #172033 !important; color: #e5e7eb; }
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-slate-50/80"],
+html.dark [class~="bg-slate-100"] { background-color: #1e293b !important; }
+html.dark [class*="bg-slate-"] { background-color: #1e293b !important; }
+html.dark [class*="bg-[#f"], html.dark [class*="bg-[#ff"] { background-color: #1e293b !important; }
+html.dark [class~="bg-[#f1f4fb]"],
+html.dark [class~="bg-[#f0f3ff]"],
+html.dark [class~="bg-[#eef2ff]"],
+html.dark [class~="bg-[#f4f6fc]"] { background-color: #1e293b !important; }
+html.dark [class~="text-slate-950"],
+html.dark [class~="text-slate-900"],
+html.dark [class~="text-slate-800"] { color: #f1f5f9 !important; }
+html.dark [class~="text-slate-700"],
+html.dark [class~="text-slate-600"],
+html.dark [class~="text-slate-500"] { color: #b5c0d1 !important; }
+html.dark [class*="text-slate-"] { color: #d4dbe7 !important; }
+html.dark [class*="text-indigo-"] { color: #a5b4fc !important; }
+html.dark [class*="text-purple-"] { color: #c4b5fd !important; }
+html.dark [class*="text-emerald-"] { color: #6ee7b7 !important; }
+html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 { color: #f8fafc !important; }
+html.dark p, html.dark label, html.dark li, html.dark dt, html.dark dd { color: #d4dbe7; }
+html.dark [class~="border-slate-100"],
+html.dark [class~="border-slate-200"],
+html.dark [class~="border-slate-200/80"] { border-color: #334155 !important; }
+html.dark [class*="border-slate-"] { border-color: #334155 !important; }
+html.dark input, html.dark textarea, html.dark select { color: #f1f5f9; border-color: #475569; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #94a3b8; }
+html.dark [class*="shadow"] { box-shadow: 0 10px 24px rgba(0, 0, 0, .28) !important; }
+html.dark [class*="glow"] { box-shadow: none !important; }
+html.dark * { text-shadow: none !important; }
+html.dark [class~="bg-white/90"] { background-color: rgba(15, 23, 42, .94) !important; border-color: #334155 !important; }
+html.dark .bg-mesh-radial { background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, .18), transparent 60%), radial-gradient(circle at 90% 20%, rgba(139, 92, 246, .14), transparent 50%), #0b1220; }
 
 /* Custom background mesh & gradients */
 .bg-mesh-radial {
@@ -33,6 +99,83 @@
 .glow-purple {
   box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.25);
 }
+
+/* Shared glassmorphism language for public surfaces and workspace panels. */
+:root {
+  --glass-light: rgba(255, 255, 255, 0.64);
+  --glass-dark: rgba(20, 30, 52, 0.72);
+  --glass-border-light: rgba(148, 163, 184, 0.24);
+  --glass-border-dark: rgba(148, 163, 184, 0.22);
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(129, 140, 248, 0.14), transparent 34rem),
+    radial-gradient(circle at 92% 12%, rgba(192, 132, 252, 0.12), transparent 32rem),
+    #f6f8fc;
+}
+
+.glass-surface {
+  background: var(--glass-light) !important;
+  border: 1px solid var(--glass-border-light) !important;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 12px 34px rgba(71, 85, 105, 0.1) !important;
+}
+
+/* Existing utility-based cards inherit the same treatment without requiring page-by-page rewrites. */
+div[class*="bg-white"][class*="rounded"],
+section[class*="bg-white"][class*="rounded"],
+header[class*="bg-white"],
+footer[class*="bg-white"],
+div[class*="bg-slate-50"][class*="rounded"],
+div[class*="bg-\[#f"][class*="rounded"] {
+  background: var(--glass-light) !important;
+  border-color: var(--glass-border-light) !important;
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: 0 12px 30px rgba(71, 85, 105, 0.08) !important;
+}
+
+html.dark body {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(79, 70, 229, 0.2), transparent 34rem),
+    radial-gradient(circle at 92% 12%, rgba(124, 58, 237, 0.16), transparent 32rem),
+    #0b1220;
+}
+
+html.dark .glass-surface,
+html.dark div[class*="bg-white"][class*="rounded"],
+html.dark section[class*="bg-white"][class*="rounded"],
+html.dark header[class*="bg-white"],
+html.dark footer[class*="bg-white"],
+html.dark div[class*="bg-slate-50"][class*="rounded"],
+html.dark div[class*="bg-\[#f"][class*="rounded"] {
+  background: var(--glass-dark) !important;
+  border-color: var(--glass-border-dark) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24) !important;
+}
+
+html.dark input, html.dark textarea, html.dark select {
+  background: transparent !important;
+  backdrop-filter: none;
+}
+html.dark select option { background: #172033; color: #f1f5f9; }
+
+/* Keep the landing search fields seamless inside their shared surface. */
+.home-search-select,
+.home-search-input,
+html.dark .home-search-select,
+html.dark .home-search-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+/* Admin has its own navigation and must not expose a workspace link. */
+main.min-h-screen a[href="/profile"] { display: none !important; }
+@media (max-width: 320px) { .mobile-skillora-logo > div > div:last-child { display: none; } }
 
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {

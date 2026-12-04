@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight, BadgeCheck, CalendarPlus, CheckCircle2, ChevronDown, ChevronRight,
   Clock, Eye, Handshake, LayoutGrid, LockKeyhole, MessageSquare, Rocket, Save,
   TrendingUp, User, Video, Wallet, X, Zap,
 } from 'lucide-react';
-import cover from '../assets/skill-studio-cover.jpg';
-import mentor from '../assets/skill-studio-mentor.jpg';
 import {
   initialSkillDraft, publishSkillOffering, readSkillDraft, saveSkillDraft, skillCategories, skillFormats,
 } from '../skillOfferings';
 import './PostSkillPage.css';
+import { apiRequest, useAuthSession } from '../auth';
 
 const example = {
   title: 'Advanced Next.js 15 & Server Components Architecture',
@@ -37,6 +36,14 @@ function addTags(tags, entries) {
   return next.slice(0, 10);
 }
 
+function isSupportedMeetingLink(value) {
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    return url.protocol === 'https:' && !url.username && !url.password && url.pathname !== '/' && (host === 'meet.google.com' || host === 'zoom.us' || host.endsWith('.zoom.us') || host === 'zoom.com' || host.endsWith('.zoom.com'));
+  } catch { return false; }
+}
+
 function ChoiceGroup({ name, label, options, value, onChange }) {
   return (
     <fieldset className="studio-field">
@@ -54,7 +61,7 @@ function ChoiceGroup({ name, label, options, value, onChange }) {
 }
 
 function Preview({ draft }) {
-  const isExample = !draft.title.trim() && !draft.curriculum.trim();
+  const isExample = false;
   const lines = draft.curriculum.split('\n');
   const outcomes = isExample ? example.outcomes : lines.flatMap((line) => line.match(bullet)?.[1] ?? []);
   const description = isExample ? example.description : lines.filter((line) => !bullet.test(line)).join('\n').trim();
@@ -69,7 +76,7 @@ function Preview({ draft }) {
         <span className="studio-pill studio-pill-orange">{isExample ? 'Example listing' : 'Public View'}</span>
       </div>
       <article className="studio-card studio-listing">
-        <div className="studio-cover" style={{ backgroundImage: `linear-gradient(0deg, #151b2fbb, transparent 70%), url(${cover})` }}>
+        <div className="studio-cover">
           <div className="studio-cover-price"><Zap size={16} aria-hidden="true" /> <strong>{draft.rate} CR</strong> <span>/ {live ? '60m' : 'review'}</span></div>
           <div className="studio-cover-meta">
             <span>{isExample && draft.category === 'Fullstack Dev' ? 'Architecture & Code Review' : category?.label || category?.value}</span>
@@ -115,17 +122,10 @@ function Preview({ draft }) {
               </div>
             </section>
           )}
-          <div className="studio-preview-actions">
-            <button type="button" disabled><CalendarPlus size={18} aria-hidden="true" /> Request {live ? 'Session' : 'Review'} ({draft.rate} Credits)</button>
-            <div>
-              <button type="button" disabled><MessageSquare size={16} aria-hidden="true" />{isExample ? 'Message Elena' : 'Message Mentor'}</button>
-              {draft.barter && <button type="button" disabled><Handshake size={17} aria-hidden="true" /> Propose Barter</button>}
-            </div>
-          </div>
-          <p className="studio-escrow"><LockKeyhole size={14} aria-hidden="true" /> Credits are held in escrow until completion is confirmed.</p>
+          {live && <p className="studio-escrow">The Google Meet or Zoom link is shared only after an exchange is accepted.</p>}
+          <p className="studio-escrow">Preview of the listing you are preparing to publish.</p>
         </div>
       </article>
-      {isExample && <CommunityImpact />}
     </aside>
   );
 }
@@ -154,13 +154,18 @@ function CommunityImpact() {
 }
 
 export default function PostSkillPage() {
+  const user = useAuthSession();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState(readSkillDraft);
   const [tagInput, setTagInput] = useState('');
   const [feedback, setFeedback] = useState(null);
+  const [publishing, setPublishing] = useState(false);
+  const [balance, setBalance] = useState(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+  useEffect(() => { if (user?.id) apiRequest('/workspace').then(({ balance: value }) => setBalance(value)).catch(() => {}); }, [user?.id]);
 
   function update(field, value) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -200,7 +205,7 @@ export default function PostSkillPage() {
     }
   }
 
-  function handlePublish(event) {
+  async function handlePublish(event) {
     event.preventDefault();
     const next = snapshot();
     next.title = next.title.trim();
@@ -210,14 +215,22 @@ export default function PostSkillPage() {
       event.currentTarget.elements.namedItem(next.title ? 'curriculum' : 'title').focus();
       return;
     }
+    if (next.format === 'live' && !isSupportedMeetingLink(next.meetingLink || '')) {
+      setFeedback({ error: true, message: 'Add a valid HTTPS Google Meet or Zoom link before publishing a live session.' });
+      event.currentTarget.elements.namedItem('meetingLink')?.focus();
+      return;
+    }
+    if (!user) { setFeedback({ error: true, message: 'Sign in before publishing a skill.' }); return; }
+    setPublishing(true);
     try {
-      const offering = publishSkillOffering(next);
+      const { skill: offering } = await apiRequest('/skills', { method: 'POST', body: JSON.stringify(next) });
+      try { saveSkillDraft(initialSkillDraft); } catch { /* Publishing succeeded even if browser storage is unavailable. */ }
       setDraft(initialSkillDraft);
       setTagInput('');
-      setFeedback({ offering, message: 'Skill offering published in this browser.' });
-    } catch {
-      setFeedback({ error: true, message: 'The offering could not be published. Check your browser storage and try again.' });
-    }
+      navigate(`/explore?listing=${offering.id}`);
+    } catch (error) {
+      setFeedback({ error: true, message: error.message });
+    } finally { setPublishing(false); }
   }
 
   return (
@@ -231,14 +244,14 @@ export default function PostSkillPage() {
           </nav>
           <div className="studio-top-status">
             <span className="studio-pill"><span className="studio-dot" /> Live preview</span>
-            <span className="studio-balance"><Wallet size={16} aria-hidden="true" /> Current balance: 140 CR</span>
+            {balance !== null && <span className="studio-balance"><Wallet size={16} aria-hidden="true" /> Current balance: {balance} CR</span>}
           </div>
         </div>
         <div className="studio-layout">
           <form className="studio-card studio-form" onSubmit={handlePublish}>
             <header>
               <h1>Share Your Expertise</h1>
-              <p>List a skill you can teach. Every hour you mentor earns credits toward your own learning goals.</p>
+              <p>Describe what you teach so other members can find your listing and propose an exchange.</p>
             </header>
 
             <div className="studio-field">
@@ -261,6 +274,12 @@ export default function PostSkillPage() {
                 { id: 'async', text: skillFormats.async, Icon: MessageSquare },
               ]} />
             </div>
+
+            {draft.format === 'live' && <div className="studio-field">
+              <label htmlFor="skill-meeting-link">Google Meet or Zoom link</label>
+              <input id="skill-meeting-link" name="meetingLink" type="url" inputMode="url" value={draft.meetingLink || ''} onChange={(event) => update('meetingLink', event.target.value)} placeholder="https://meet.google.com/abc-defg-hij" required maxLength={500} />
+              <p className="studio-field-help">This link stays private until you accept an exchange. You can use a different link when accepting each session.</p>
+            </div>}
 
             <div className="studio-field">
               <div className="studio-field-heading"><label htmlFor="skill-tags">Skill Tags &amp; Tech Stack</label><span id="tags-hint">Press Enter or comma to add</span></div>
@@ -298,7 +317,7 @@ export default function PostSkillPage() {
 
             <div className="studio-form-actions">
               <button type="button" onClick={handleSave}><Save size={18} aria-hidden="true" /> Save Draft</button>
-              <button type="submit"><Rocket size={18} aria-hidden="true" /> Publish Skill Offering</button>
+              <button type="submit" disabled={publishing}><Rocket size={18} aria-hidden="true" /> {publishing ? 'Publishing…' : 'Publish Skill Offering'}</button>
             </div>
             {feedback && (
               <p className={`studio-feedback${feedback.error ? ' studio-feedback-error' : ''}`} role={feedback.error ? 'alert' : 'status'}>

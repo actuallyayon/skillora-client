@@ -8,14 +8,14 @@ const privacySections = [
   {
     id: 'information-you-enter',
     title: 'Information you enter',
-    content: <p>Skillora’s preview uses information you enter to display and update the features you use. This can include a display name, skill listing details, messages, attachments, and dates or times for proposed exchanges. The sign-in and registration forms demonstrate the account flow. Use sample information when trying them out.</p>,
+    content: <p>Skillora uses the information you enter to provide accounts, skill listings, messages, support, matching, and scheduled exchanges. This includes your name, email, profile details, listings, messages, and activity needed to operate the service.</p>,
   },
   {
     id: 'browser-storage',
     title: 'Browser storage and retention',
     content: <>
-      <p>The preview saves skill drafts and listings, workspace preferences, exchanges, unread message status, messages, attachments, and scheduled sessions in local storage for this site. This allows your work to reappear after you reload in the same browser profile.</p>
-      <p>Saved information stays in that browser until you clear the site’s data or the browser removes it. To remove your preview data, use your browser’s site data settings for the address where you opened Skillora. Clearing site data also removes saved drafts, messages, and settings.</p>
+      <p>Account data, published listings, support messages, and AI match history are stored in Skillora’s MongoDB database. Theme preference and unsaved form drafts may remain in your browser.</p>
+      <p>You can request changes or deletion through <Link to="/contact-us?topic=privacy" className={linkClass}>Contact Us</Link>.</p>
     </>,
   },
   {
@@ -31,7 +31,7 @@ const privacySections = [
   {
     id: 'contact-privacy',
     title: 'Privacy questions',
-    content: <p>Use <Link to="/contact-us?topic=privacy" className={linkClass}>Contact Us</Link> to prepare a privacy question. Your draft stays on the contact page until you choose to copy it or open it in an email application.</p>,
+    content: <p>Use <Link to="/contact-us?topic=privacy" className={linkClass}>Contact Us</Link> to send a privacy question to Skillora support.</p>,
   },
 ];
 
@@ -39,12 +39,12 @@ const termsSections = [
   {
     id: 'using-skillora',
     title: 'Using Skillora',
-    content: <p>Skillora helps people explore peer learning, teaching, and skill swaps. These terms describe use of the current preview. The account screens, listings, messaging, matching, and scheduling features are demonstrations. Listings, messages, and session changes you create in the preview are saved in your browser.</p>,
+    content: <p>Skillora helps people explore peer learning, teaching, and skill swaps. Accounts, listings, messages, matching, and scheduling features are provided through the service and require accurate information.</p>,
   },
   {
     id: 'skill-exchanges-and-credits',
     title: 'Skill exchanges and credits',
-    content: <p>A skill exchange is generally a learning session arranged by peers. Agree on what each person will teach, the format, and the time before a session. Skillora credits, balances, and escrow displays in this preview are simulated. Treat them as examples when comparing credit-based exchanges and direct swaps.</p>,
+    content: <p>A skill exchange is a learning session arranged by peers. Agree on what each person will teach, the format, credits, and time before a session. Skillora may update balances and exchange status as the service processes activity.</p>,
   },
   {
     id: 'community-conduct',
@@ -53,7 +53,7 @@ const termsSections = [
       <li>Represent your skills, experience, and availability accurately.</li>
       <li>Respect other people’s time, privacy, and boundaries. Give advance notice if plans change.</li>
       <li>Keep skill exchanges free of cash transactions and keep interactions free of harassment, fraud, spam, and impersonation.</li>
-      <li>Use sample files in the preview. Keep passwords, payment details, and confidential information out of listings and messages.</li>
+      <li>Keep passwords, payment details, and confidential information out of listings and messages.</li>
     </ul>,
   },
   {
@@ -64,7 +64,7 @@ const termsSections = [
   {
     id: 'availability-and-questions',
     title: 'Availability and questions',
-    content: <p>Preview features and sample data may change as Skillora develops. Keep your own copy of any materials you want to retain. For questions about these terms, use <Link to="/contact-us?topic=terms" className={linkClass}>Contact Us</Link>. See the <Link to="/privacy-policy" className={linkClass}>Privacy Policy</Link> for how the preview handles information.</p>,
+    content: <p>Features and service behavior may change as Skillora develops. For questions about these terms, use <Link to="/contact-us?topic=terms" className={linkClass}>Contact Us</Link>. See the <Link to="/privacy-policy" className={linkClass}>Privacy Policy</Link> for how Skillora handles information.</p>,
   },
 ];
 
@@ -81,7 +81,7 @@ function PolicyPage({ title, description, sections }) {
           </ul>
         </nav>
         <article className="min-w-0 space-y-7 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-8">
-          <p className="text-sm font-semibold text-slate-600">Preview version · December 4, 2026</p>
+          <p className="text-sm font-semibold text-slate-600">Effective December 4, 2026</p>
           {sections.map(({ id, title: heading, content }) => (
             <section key={id} id={id} className="scroll-mt-24 border-t border-slate-100 pt-5" aria-labelledby={`${id}-title`}>
               <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-slate-950">{heading}</h2>

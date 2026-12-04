@@ -1,148 +1,66 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Sparkles, 
-  Search, 
   ArrowRight, 
-  Repeat, 
   Zap, 
   ShieldCheck, 
-  Coins, 
-  Star, 
   CheckCircle2, 
   Layers, 
   Cpu, 
   Palette, 
   Code2, 
-  Compass, 
   LineChart, 
-  Smartphone, 
-  Terminal, 
-  Award,
   Users,
-  Clock,
-  ExternalLink
+  ChevronDown,
 } from 'lucide-react';
+import { apiRequest } from '../auth';
+import { skillCategories } from '../skillOfferings';
+import { CountUp, Reveal } from '../components/Motion';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const [skillNeeded, setSkillNeeded] = useState('');
-  const [skillOffered, setSkillOffered] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [categoryCounts, setCategoryCounts] = useState({});
+  const [skillsLoadError, setSkillsLoadError] = useState(false);
+  const [skillsLoaded, setSkillsLoaded] = useState(false);
+  const [impact, setImpact] = useState(null);
+  const [impactError, setImpactError] = useState(false);
   const [ctaEmail, setCtaEmail] = useState('');
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (!skillNeeded && !skillOffered) {
-      alert("Please enter a skill you need or offer to test AI matching!");
-      return;
-    }
-    navigate(`/signup?needed=${encodeURIComponent(skillNeeded)}&offered=${encodeURIComponent(skillOffered)}`);
+  useEffect(() => {
+    apiRequest('/skills/categories')
+      .then(({ counts }) => setCategoryCounts(counts || {}))
+      .catch(() => setSkillsLoadError(true))
+      .finally(() => setSkillsLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    apiRequest('/public/impact').then(setImpact).catch(() => setImpactError(true));
+  }, []);
+
+  const explore = (category = selectedCategory) => {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (skillNeeded.trim()) params.set('search', skillNeeded.trim());
+    navigate(`/explore${params.size ? `?${params}` : ''}`);
   };
 
   const handleCtaSubmit = (e) => {
     e.preventDefault();
     if (!ctaEmail) return;
-    navigate(`/signup?email=${encodeURIComponent(ctaEmail)}`);
+    apiRequest('/newsletter', { method: 'POST', body: JSON.stringify({ email: ctaEmail }) })
+      .then(() => navigate(`/signup?email=${encodeURIComponent(ctaEmail)}`))
+      .catch(() => navigate('/contact-us?topic=general'));
   };
 
-  // Categories Data
-  const categories = [
-    {
-      id: 'web-cloud',
-      title: 'Web & Cloud',
-      desc: 'Next.js, Node.js, Kubernetes, AWS architectures & CI/CD',
-      icon: Code2,
-      count: '1,420 Peers',
-      color: 'bg-blue-50 text-blue-600 border-blue-100',
-    },
-    {
-      id: 'ui-ux',
-      title: 'UI/UX Design',
-      desc: 'Design systems, Figma tokens, micro-interactions & user research',
-      icon: Palette,
-      count: '980 Peers',
-      color: 'bg-purple-50 text-purple-600 border-purple-100',
-    },
-    {
-      id: 'machine-learning',
-      title: 'Machine Learning',
-      desc: 'LLMs, PyTorch, RAG pipelines, fine-tuning & prompt engineering',
-      icon: Cpu,
-      count: '840 Peers',
-      color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    },
-    {
-      id: 'systems',
-      title: 'Systems & Rust',
-      desc: 'Rust, Tokio, Go concurrency, memory management & low-latency',
-      icon: Terminal,
-      count: '620 Peers',
-      color: 'bg-amber-50 text-amber-600 border-amber-100',
-    },
-    {
-      id: 'product-strategy',
-      title: 'Product Strategy',
-      desc: 'Roadmapping, user interviews, GTM strategy & monetization',
-      icon: Layers,
-      count: '510 Peers',
-      color: 'bg-rose-50 text-rose-600 border-rose-100',
-    },
-    {
-      id: 'token-web3',
-      title: 'Token & Web3',
-      desc: 'Solidity, smart contract audits, EVM architecture & DeFi mechanics',
-      icon: Coins,
-      count: '430 Peers',
-      color: 'bg-indigo-50 text-indigo-600 border-indigo-100',
-    },
-    {
-      id: 'growth-marketing',
-      title: 'Growth Marketing',
-      desc: 'SEO engines, outbound viral loops, conversion funnels & ads',
-      icon: LineChart,
-      count: '760 Peers',
-      color: 'bg-cyan-50 text-cyan-600 border-cyan-100',
-    },
-    {
-      id: 'mobile-dev',
-      title: 'Mobile Dev',
-      desc: 'React Native, Flutter, Swift iOS & Android Jetpack Compose',
-      icon: Smartphone,
-      count: '590 Peers',
-      color: 'bg-teal-50 text-teal-600 border-teal-100',
-    },
-  ];
-
-  // Testimonials Data
-  const testimonials = [
-    {
-      name: 'Sophia Chen',
-      role: 'Design Lead @ Stripe Alum',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-      rating: 5,
-      quote: 'Skillora transformed how I learn. Traded 12 hours of design system coaching for fullstack engineering without spending a single dollar.',
-      hours: '34 Exchanged Hours',
-      badge: 'Rust ⇄ Figma Master'
-    },
-    {
-      name: 'Marcus Vance',
-      role: 'Principal Engineer @ HyperScale',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&auto=format&fit=crop&q=80',
-      rating: 5,
-      quote: 'The AI matching algorithm found me a compiler specialist in 30 seconds who wanted to learn low-level audio DSP. Unbeatable peer exchange experience.',
-      hours: '48 Exchanged Hours',
-      badge: 'Compiler ⇄ Audio DSP'
-    },
-    {
-      name: 'Alya Rahman',
-      role: 'Product Strategist @ BioSynth',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80',
-      rating: 5,
-      quote: 'Credit escrow guarantees that every session happens on time. Zero flaky meetings, pure high-caliber mentorship and bidirectional learning.',
-      hours: '29 Exchanged Hours',
-      badge: 'Strategy ⇄ ML Ops'
-    }
-  ];
+  const categoryIcons = [Palette, Code2, Cpu, Users, LineChart, Layers];
+  const categories = skillCategories.map((category, index) => ({
+    ...category,
+    icon: categoryIcons[index],
+    count: categoryCounts[category.value] || 0,
+  }));
 
   return (
     <div className="space-y-20 pb-20">
@@ -175,27 +93,32 @@ export default function HomePage() {
             <form 
               onSubmit={(e) => {
                 e.preventDefault();
-                navigate(`/explore${skillNeeded ? `?search=${encodeURIComponent(skillNeeded)}` : ''}`);
+                explore();
               }}
               className="bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl shadow-xl shadow-indigo-500/10 border border-slate-200/80 flex flex-col sm:flex-row items-center gap-2"
             >
-              {/* Disciplines dropdown */}
-              <div className="w-full sm:w-auto flex items-center justify-between gap-2 px-3 py-2 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl sm:rounded-2xl border border-slate-200/70 text-slate-700 text-xs font-bold cursor-pointer transition flex-shrink-0">
-                <div className="flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>All Disciplines</span>
-                </div>
-                <span className="text-slate-400 text-xs">▼</span>
-              </div>
+              <label className="home-search-discipline w-full sm:w-auto flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-200/70 text-slate-700 text-xs font-bold flex-shrink-0 cursor-pointer transition hover:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-300/50">
+                <Users className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+                <span className="sr-only">Discipline</span>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="home-search-select min-w-0 max-w-full appearance-none bg-transparent text-slate-700 font-bold focus:outline-none cursor-pointer"
+                >
+                  <option value="">All Disciplines</option>
+                  {skillCategories.map(({ value, label }) => <option key={value} value={value}>{label || value}</option>)}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+              </label>
 
               {/* Text Input */}
               <div className="flex-1 w-full flex items-center gap-2 px-3 py-2 text-left">
                 <input
                   type="text"
-                  placeholder="Search skills, e.g. Next.js 15, Figma Tokens, LangChain..."
+                  placeholder="Search skills or members..."
                   value={skillNeeded}
                   onChange={(e) => setSkillNeeded(e.target.value)}
-                  className="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none"
+                  className="home-search-input w-full bg-transparent text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none"
                 />
               </div>
 
@@ -220,138 +143,13 @@ export default function HomePage() {
               <span>Get Started — Claim 50 Free Credits</span>
             </Link>
 
-            <Link
-              to="/how-it-works"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#302ae6] text-xs sm:text-sm font-bold transition"
-            >
-              <div className="w-4 h-4 rounded-full bg-[#302ae6] flex items-center justify-center text-white text-[10px]">
-                ▶
-              </div>
-              <span>See How It Works</span>
-            </Link>
-          </div>
-
-          {/* Social Proof / Avatars */}
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <div className="flex items-center -space-x-2">
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover shadow-xs" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Peer 1" />
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover shadow-xs" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&auto=format&fit=crop&q=80" alt="Peer 2" />
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover shadow-xs" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Peer 3" />
-              <div className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-[#302ae6] text-white text-[11px] font-bold ring-2 ring-white shadow-xs">
-                +45k
-              </div>
-            </div>
-            <div className="text-center sm:text-left text-xs">
-              <div className="flex items-center justify-center sm:justify-start text-amber-500 font-bold gap-1">
-                <span>{'★'.repeat(5)}</span>
-                <span className="text-slate-900 font-extrabold ml-1">4.9 / 5</span>
-              </div>
-              <p className="text-slate-500 font-medium">Trusted by 45,000+ engineers, designers, and creators</p>
-            </div>
-          </div>
-
-          {/* Interactive Bilateral Hero Match Card (matching screenshot) */}
-          <div className="mt-12 max-w-5xl mx-auto bg-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-slate-200/70 border border-slate-200/80 text-left">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-              
-              {/* Left 7 cols: 1:1 Direct Barter Match Area */}
-              <div className="lg:col-span-7 bg-[#f6f8fd] rounded-2xl p-4 sm:p-5 border border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-                
-                {/* User 1: Sarah Lin */}
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <div className="relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80"
-                      alt="Sarah Lin"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-white shadow-xs"
-                    />
-                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900">Sarah Lin</h4>
-                      <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold">✓</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-medium truncate max-w-[140px]">Senior React Architect @ Vercel Alum</p>
-                    <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-100 text-[#302ae6] text-[10px] font-bold">
-                      React 19 / Next.js
-                    </span>
-                  </div>
-                </div>
-
-                {/* Center Barter Tag */}
-                <div className="flex flex-col items-center justify-center flex-shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-[#fef5ea] border border-[#fae2c8] text-[#d97706] flex items-center justify-center shadow-xs">
-                    <Repeat className="w-4 h-4" />
-                  </div>
-                  <span className="text-[9px] font-bold tracking-tight text-amber-800 uppercase mt-1">
-                    $0 Fee 1:1 Direct Barter
-                  </span>
-                </div>
-
-                {/* User 2: Mateo Rossi */}
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <div className="relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80"
-                      alt="Mateo Rossi"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-white shadow-xs"
-                    />
-                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900">Mateo Rossi</h4>
-                      <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold">✓</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-medium truncate max-w-[140px]">Staff Systems Designer @ Figma Comm.</p>
-                    <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
-                      Design Systems
-                    </span>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Right 5 cols: AI Match Affinity Card */}
-              <div className="lg:col-span-5 bg-[#f0f3ff] rounded-2xl p-4 sm:p-5 border border-indigo-100 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#302ae6]">
-                      <Sparkles className="w-3.5 h-3.5 text-[#302ae6]" />
-                      <span>AI Match Affinity</span>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
-                      98.2% Affinity
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed font-normal mb-3">
-                    Sarah seeks systematic multi-brand design tokens; Mateo requires high-throughput React server component auditing. Ideal reciprocal peer pairing.
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-indigo-100/80">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Instant Escrow Guarantee</span>
-                  </span>
-                  <Link
-                    to="/ai-matches"
-                    className="px-3.5 py-1.5 bg-[#302ae6] hover:bg-[#2520c0] active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm transition"
-                  >
-                    View AI Synergy Graph
-                  </Link>
-                </div>
-              </div>
-
-            </div>
           </div>
 
         </div>
       </section>
 
       {/* 2. HOW SKILLORA WORKS (3 STEPS) */}
-      <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <Reveal as="section" id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#3b28cc] mb-2">
             SIMPLE & FRICTIONLESS
@@ -377,14 +175,14 @@ export default function HomePage() {
               </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">List Your Craft</h3>
               <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-6 font-normal">
-                Share what you excel at—from UI design to cloud DevOps. Detail your availability, experience, and hourly credit rate or reciprocal barter goals.
+                Publish a skill listing with a title, category, description, format, and credit rate so others can find what you teach.
               </p>
             </div>
             <div className="bg-[#f4f6fc] rounded-2xl p-3 border border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
               <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[9px] font-bold flex-shrink-0">
                 ⚡
               </span>
-              <span className="text-[11px] sm:text-xs">Earn +20 to +50 credits per 45-min session</span>
+              <span className="text-[11px] sm:text-xs">Choose the credit rate for your listing</span>
             </div>
           </div>
 
@@ -402,12 +200,12 @@ export default function HomePage() {
               </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">AI Synthesizes Your Match</h3>
               <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-6 font-normal">
-                Our smart compatibility engine correlates your learning targets with qualified peers, pairing mutual needs for direct zero-cost bilateral swaps.
+                Search published listings by skill or discipline, then use AI Matches to find relevant members and offerings.
               </p>
             </div>
             <div className="bg-[#f4f6fc] rounded-2xl p-3 border border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
               <span className="text-[#3b28cc] text-sm flex-shrink-0">✦</span>
-              <span className="text-[11px] sm:text-xs">Intelligent multi-variable vector pairing</span>
+              <span className="text-[11px] sm:text-xs">Results come from published member listings</span>
             </div>
           </div>
 
@@ -420,39 +218,39 @@ export default function HomePage() {
                 </div>
                 <span className="text-sm font-bold text-slate-300">03</span>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Exchange & Escrow</h3>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Request an Exchange</h3>
               <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-6 font-normal">
-                Meet via integrated live video, share code or canvas in real-time, and settle verified credits automatically with our escrow guarantee.
+                Send an exchange request, agree on the details with another member, and track the request from your workspace.
               </p>
             </div>
             <div className="bg-[#f4f6fc] rounded-2xl p-3 border border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span className="text-[11px] sm:text-xs">Built-in live video & instant escrow release</span>
+              <span className="text-[11px] sm:text-xs">Manage requests and messages in your workspace</span>
             </div>
           </div>
 
         </div>
-      </section>
+      </Reveal>
 
       {/* 3. FEATURED SKILL CATEGORIES */}
-      <section id="explore" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <Reveal as="section" id="explore" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-10">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
               Marketplace
             </span>
             <h2 className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
-              Featured Skill Categories
+              Explore Disciplines
             </h2>
             <p className="text-sm text-slate-500 mt-1">
-              Browse top trending crafts and find immediate exchange partners.
+              Browse the disciplines available for skill listings.
             </p>
           </div>
           <Link
             to="/explore"
             className="text-sm font-bold text-[#302ae6] hover:underline inline-flex items-center gap-1"
           >
-            <span>Explore all 50+ skills</span>
+            <span>Explore all skills</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -461,124 +259,69 @@ export default function HomePage() {
           {categories.map((cat) => {
             const Icon = cat.icon;
             return (
-              <div
-                key={cat.id}
-                onClick={() => navigate('/explore')}
-                className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-100 hover:-translate-y-1 transition duration-200 cursor-pointer flex flex-col justify-between"
+              <button
+                type="button"
+                key={cat.value}
+                onClick={() => explore(cat.value)}
+                className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-100 hover:-translate-y-1 transition duration-200 cursor-pointer flex flex-col justify-between text-left"
               >
                 <div>
-                  <div className={`w-12 h-12 rounded-2xl ${cat.color} border flex items-center justify-center mb-4`}>
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-4">
                     <Icon className="w-6 h-6" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-900 mb-1">{cat.title}</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-4">
-                    {cat.desc}
-                  </p>
+                  <h4 className="text-base font-bold text-slate-900 mb-1">{cat.label || cat.value}</h4>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-semibold">
-                  <span className="text-slate-400">{cat.count}</span>
-                  <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    1 Hr = 1 Credit
-                  </span>
+                  <span className="text-slate-500">{skillsLoadError ? 'Listings unavailable' : skillsLoaded ? `${cat.count} ${cat.count === 1 ? 'listing' : 'listings'}` : 'Loading listings…'}</span>
+                  <ArrowRight className="w-4 h-4 text-indigo-600" aria-hidden="true" />
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
-      </section>
+      </Reveal>
 
-      {/* 4. STATS BANNER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-100 shadow-xl shadow-slate-200/50">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-            
-            <div className="pt-4 sm:pt-0">
-              <h3 className="text-3xl sm:text-5xl font-extrabold text-[#302ae6] tracking-tight">
-                120k+
-              </h3>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-2 uppercase tracking-wider">
-                Hours Exchanged
-              </p>
-            </div>
-
-            <div className="pt-4 sm:pt-0 sm:pl-8">
-              <h3 className="text-3xl sm:text-5xl font-extrabold text-indigo-600 tracking-tight">
-                45k+
-              </h3>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-2 uppercase tracking-wider">
-                Active Peers
-              </p>
-            </div>
-
-            <div className="pt-4 sm:pt-0 sm:pl-8">
-              <h3 className="text-3xl sm:text-5xl font-extrabold text-emerald-600 tracking-tight">
-                98.4%
-              </h3>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-2 uppercase tracking-wider">
-                Match Satisfaction
-              </p>
-            </div>
-
-            <div className="pt-4 sm:pt-0 sm:pl-8">
-              <h3 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-                $0
-              </h3>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-2 uppercase tracking-wider">
-                Spent on Tuition
-              </p>
-            </div>
-
-          </div>
+      {/* Live marketplace metrics */}
+      <Reveal as="section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Skillora activity">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+          {impactError ? <p role="alert" className="col-span-full text-center text-sm text-slate-500">Marketplace activity is unavailable right now.</p> : !impact ? <p className="col-span-full text-center text-sm text-slate-500">Loading marketplace activity…</p> : [
+            { label: 'Skills published', value: impact.stats.publishedSkills, color: 'text-indigo-600' },
+            { label: 'Members teaching', value: impact.stats.teachingMembers, color: 'text-violet-600' },
+            { label: 'Exchanges completed', value: impact.stats.completedExchanges, color: 'text-emerald-600' },
+            { label: 'Average review', value: impact.stats.averageRating, color: 'text-slate-900', decimals: 1, suffix: ' / 5' },
+          ].map((metric) => <article key={metric.label} className="glass-surface rounded-2xl p-5 text-center sm:p-7">
+            <p className={"text-2xl font-extrabold tracking-tight sm:text-3xl " + metric.color}>{metric.value == null ? '—' : <CountUp value={metric.value} decimals={metric.decimals || 0} suffix={metric.suffix || ''} />}</p>
+            <p className="mt-1 text-xs font-semibold text-slate-500 sm:text-sm">{metric.label}</p>
+          </article>)}
         </div>
-      </section>
+      </Reveal>
 
-      {/* 5. TESTIMONIALS SECTION */}
-      <section id="stories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
-            Verified Testimonials
-          </span>
-          <h2 className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
-            Real Exchanges, Real Growth
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Read stories from members who accelerated their careers with Skillora.
-          </p>
+      {/* Stories are published only with the reviewer's consent. */}
+      <Reveal as="section" id="stories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">Member stories</span>
+          <h2 className="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">Real Exchanges, Real Growth</h2>
+          <p className="text-sm text-slate-500 mt-2">Reviews from members who completed an exchange and chose to share their story.</p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map((t, idx) => (
-            <div key={idx} className="bg-white rounded-3xl p-7 border border-slate-100 shadow-xl shadow-slate-200/40 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center text-amber-500 mb-4">
-                  {'★'.repeat(t.rating)}
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 italic leading-relaxed mb-6">
-                  “{t.quote}”
-                </p>
-                <div className="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-5">
-                  {t.badge}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                <img
-                  src={t.avatar}
-                  alt={t.name}
-                  className="w-10 h-10 rounded-full object-cover border border-slate-200"
-                />
-                <div>
-                  <h5 className="text-xs font-bold text-slate-900">{t.name}</h5>
-                  <p className="text-[11px] text-slate-400">{t.hours}</p>
-                </div>
-              </div>
+        {impactError ? <p role="alert" className="text-center text-sm text-slate-500">Member stories are unavailable right now.</p> : !impact ? <p className="text-center text-sm text-slate-500">Loading member stories…</p> : impact.stories.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {impact.stories.map((story) => <article key={story.id} className="glass-surface flex flex-col justify-between rounded-2xl p-6">
+            <div>
+              <p className="text-amber-500" aria-label={story.rating + ' out of 5 stars'}>{'★'.repeat(story.rating)}</p>
+              <blockquote className="mt-4 text-sm leading-relaxed text-slate-700">“{story.quote}”</blockquote>
+              <p className="mt-4 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">{story.exchange}</p>
             </div>
-          ))}
-        </div>
-      </section>
-
+            <div className="mt-5 flex items-center gap-3 border-t border-slate-200 pt-4">
+              {story.image ? <img src={story.image} alt="" className="h-9 w-9 rounded-full object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">{story.name?.charAt(0) || 'M'}</span>}
+              <div><p className="text-sm font-bold text-slate-900">{story.name}</p><p className="text-xs text-slate-500">Verified exchange review</p></div>
+            </div>
+          </article>)}
+        </div> : <div className="glass-surface mx-auto max-w-2xl rounded-2xl p-8 text-center">
+          <p className="text-sm text-slate-600">No member stories have been published yet. After an exchange, both members can confirm completion and choose to share a review.</p>
+          <Link to="/explore" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-indigo-600">Explore skills <ArrowRight className="h-4 w-4" /></Link>
+        </div>}
+      </Reveal>
       {/* 6. CALL TO ACTION BANNER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <Reveal as="section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="rounded-3xl p-8 sm:p-14 text-white shadow-2xl relative overflow-hidden bg-gradient-to-r from-[#2c22d4] via-[#3b2ecc] to-[#4338ca]">
           
           {/* Ambient lighting orb */}
@@ -595,7 +338,7 @@ export default function HomePage() {
             </h2>
 
             <p className="text-sm sm:text-base text-indigo-100 mb-8 max-w-xl mx-auto leading-relaxed">
-              Join 45,000+ engineers, designers, and creators trading skills today. Zero fiat involved, pure reciprocal knowledge.
+              Find a skill you want to learn, share what you know, and connect with other members.
             </p>
 
             {/* Email form */}
@@ -618,11 +361,11 @@ export default function HomePage() {
             </form>
 
             <p className="text-[11px] text-indigo-200/80 mt-4">
-              Free 50 credits granted immediately. No credit card or payments required.
+              Welcome credits are added to your account when you sign up.
             </p>
           </div>
         </div>
-      </section>
+      </Reveal>
 
     </div>
   );
