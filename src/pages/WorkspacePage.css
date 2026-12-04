@@ -43,6 +43,11 @@
 .workspace-form label, .workspace-subpage > label { display: grid; gap: 7px; font-weight: 700; }
 .workspace-form :is(input, select, textarea), .workspace-subpage > label input, .workspace-subpage > label select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ws-line); border-radius: 10px; color: var(--ws-ink); background: var(--ws-soft); }
 .workspace-form textarea { min-height: 110px; }
+.workspace-ssl-form { max-width: 760px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--ws-line); }
+.workspace-ssl-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.workspace-ssl-fields label { display: grid; gap: 7px; font-weight: 700; }
+.workspace-ssl-fields input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ws-line); border-radius: 10px; color: var(--ws-ink); background: var(--ws-soft); }
+@media (max-width: 640px) { .workspace-ssl-fields { grid-template-columns: 1fr; } }
 .workspace-subpage { display: grid; gap: 15px; }
 .workspace-billing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .workspace-payment-status { border: 1px solid var(--ws-line); border-radius: 12px; background: var(--ws-soft); color: var(--ws-ink); padding: 14px 16px; }
