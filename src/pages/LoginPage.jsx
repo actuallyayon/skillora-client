@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Eye, 
@@ -24,13 +24,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const signInTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(signInTimer.current), []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      alert(`Welcome back to Skillora! (Demo Sign-In successful for ${email})`);
+    signInTimer.current = setTimeout(() => {
+      navigate('/profile');
     }, 800);
   };
 

@@ -150,7 +150,7 @@ export default function Navbar() {
                   <p className="text-[11px] text-slate-500 truncate">alex@example.com</p>
                 </div>
                 <Link
-                  to="/signup"
+                  to="/profile"
                   className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#3424d6]"
                 >
                   <User className="w-4 h-4 text-slate-400" />
