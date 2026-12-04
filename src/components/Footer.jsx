@@ -58,9 +58,10 @@ export default function Footer() {
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Zero Cash Currency</span>
               </li>
-              <li><span className="text-slate-400">Privacy Policy</span></li>
-              <li><span className="text-slate-400">Terms of Service</span></li>
-              <li><span className="text-slate-400">Cookie Settings</span></li>
+              <li><Link to="/privacy-policy" className="hover:text-[#302ae6] transition">Privacy Policy</Link></li>
+              <li><Link to="/terms-of-service" className="hover:text-[#302ae6] transition">Terms of Service</Link></li>
+              <li><Link to="/privacy-policy#browser-storage" className="hover:text-[#302ae6] transition">Browser Storage</Link></li>
+              <li><Link to="/contact-us" className="hover:text-[#302ae6] transition">Contact Us</Link></li>
             </ul>
           </div>
         </div>

@@ -10,6 +10,8 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import PostSkillPage from './pages/PostSkillPage';
 import WorkspacePage from './pages/WorkspacePage';
+import ContactPage from './pages/ContactPage';
+import { PrivacyPolicyPage, TermsOfServicePage } from './pages/PolicyPages';
 
 function PublicLayout() {
   return (
@@ -37,6 +39,9 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/post-skill" element={<PostSkillPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+          <Route path="/contact-us" element={<ContactPage />} />
           <Route path="*" element={<HomePage />} />
         </Route>
       </Routes>
