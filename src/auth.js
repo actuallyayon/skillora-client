@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const authBaseUrl = (import.meta.env.VITE_BETTER_AUTH_URL || 'http://localhost:5000').replace(/\/$/, '');
+const authBaseUrl = (import.meta.env.PROD ? window.location.origin : import.meta.env.VITE_BETTER_AUTH_URL || 'http://localhost:5000').replace(/\/$/, '');
 
 async function requestAuth(path, options) {
   const response = await fetch(`${authBaseUrl}/api/auth/${path}`, {
