@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { readSkillOfferings, skillCategories, skillFormats } from '../skillOfferings';
 import { 
   Sparkles, 
   Search, 
@@ -27,6 +28,14 @@ import {
 export default function ExplorePage() {
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('search') || '';
+  const listingId = searchParams.get('listing');
+  const [publishedSkills] = useState(readSkillOfferings);
+
+  useEffect(() => {
+    if (listingId) {
+      document.getElementById(`offering-${listingId}`)?.scrollIntoView({ block: 'start' });
+    }
+  }, [listingId]);
 
   // State for search and filter controls
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -59,12 +68,7 @@ export default function ExplorePage() {
 
   const categories = [
     'All Categories',
-    'Design & UX',
-    'Fullstack Dev',
-    'AI & Data',
-    'Languages',
-    'Business & Growth',
-    'Music & Creative'
+    ...skillCategories.map(({ value }) => value),
   ];
 
   // AI Smart Matches Carousel Data
@@ -230,7 +234,15 @@ export default function ExplorePage() {
 
   // Filtering logic
   const filteredSkills = useMemo(() => {
-    return initialSkills.filter((item) => {
+    const localSkills = publishedSkills.map((offering) => ({
+      ...offering,
+      local: true,
+      mentorName: 'You',
+      description: offering.curriculum,
+      teaches: offering.tags.join(' '),
+      wants: '',
+    }));
+    return [...localSkills, ...initialSkills].filter((item) => {
       // Category filter
       if (selectedCategory !== 'All Categories' && item.category !== selectedCategory) {
         return false;
@@ -254,12 +266,11 @@ export default function ExplorePage() {
       }
 
       // Rating filter
-      if (minRating === '4.5' && item.rating < 4.5) return false;
-      if (minRating === '4.8' && item.rating < 4.8) return false;
+      if (minRating !== 'all' && !(item.rating >= Number(minRating))) return false;
 
       return true;
     });
-  }, [initialSkills, selectedCategory, searchQuery, maxCredits, minRating]);
+  }, [initialSkills, publishedSkills, selectedCategory, searchQuery, maxCredits, minRating]);
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -778,7 +789,33 @@ export default function ExplorePage() {
 
             {/* Grid of Skill Cards (2 Columns) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredSkills.map((skill) => (
+              {filteredSkills.map((skill) => skill.local ? (
+                <article
+                  key={skill.id}
+                  id={`offering-${skill.id}`}
+                  className={`min-w-0 scroll-mt-24 break-words rounded-3xl border bg-white p-5 shadow-xs ${listingId === skill.id ? 'border-indigo-400' : 'border-slate-200'}`}
+                >
+                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700">{skillCategories.find(({ value }) => value === skill.category)?.label || skill.category}</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">Your listing</span>
+                  </div>
+                  <h3 className="mb-1 text-sm font-bold text-slate-900">{skill.title}</h3>
+                  <p className="mb-3 text-xs text-slate-500">{skill.level} · {skillFormats[skill.format]}</p>
+                  {skill.tags.length > 0 && (
+                    <ul className="mb-3 flex flex-wrap gap-1.5 text-xs text-indigo-700" aria-label="Skill tags">
+                      {skill.tags.map((tag) => <li className="rounded-md bg-indigo-50 px-2 py-0.5" key={tag}>{tag}</li>)}
+                    </ul>
+                  )}
+                  <details className="mb-4 text-xs leading-relaxed text-slate-600" open={listingId === skill.id || undefined}>
+                    <summary className="cursor-pointer font-semibold">Curriculum &amp; learning outcomes</summary>
+                    <p className="mt-2 whitespace-pre-wrap">{skill.description}</p>
+                  </details>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs font-bold text-slate-900">
+                    <span className="inline-flex items-center gap-1"><Zap className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" /> {skill.rate} credits/{skill.format === 'live' ? 'hr' : 'review'}</span>
+                    {skill.barter && <span className="text-emerald-700">Direct barter available</span>}
+                  </div>
+                </article>
+              ) : (
                 <div
                   key={skill.id}
                   className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-lg hover:border-indigo-100 transition duration-200 flex flex-col justify-between"

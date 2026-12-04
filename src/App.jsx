@@ -8,6 +8,7 @@ import AiMatchesPage from './pages/AiMatchesPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import PostSkillPage from './pages/PostSkillPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/how" element={<HowItWorksPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/post-skill" element={<PostSkillPage />} />
             {/* Catch-all fallback */}
             <Route path="*" element={<HomePage />} />
           </Routes>

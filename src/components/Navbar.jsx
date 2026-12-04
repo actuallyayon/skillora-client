@@ -29,7 +29,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         
         {/* Left: Brand Logo */}
         <div className="flex items-center">
@@ -40,7 +40,7 @@ export default function Navbar() {
 
         {/* Center: Floating Pill Navigation Capsule */}
         {!isAuthPage && (
-          <nav className="hidden md:flex items-center bg-[#f1f4fb] px-2 py-1.5 rounded-2xl gap-2 shadow-inner border border-slate-200/50">
+          <nav className="hidden lg:flex items-center bg-[#f1f4fb] px-2 py-1.5 rounded-2xl gap-2 shadow-inner border border-slate-200/50">
             <Link 
               to="/explore" 
               className={`text-xs lg:text-sm font-semibold px-4 py-1.5 rounded-xl transition-all ${
@@ -75,12 +75,12 @@ export default function Navbar() {
         )}
 
         {/* Right: Actions, Credits, Auth, Icons */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5">
+        <div className="flex items-center gap-1.5 sm:gap-3.5">
           
           {/* Credits Pill */}
           <Link
             to="/signup"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full bg-[#fef5ea] border border-[#fae2c8] text-[#c26d18] hover:bg-[#fdecd5] transition shadow-2xs"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full bg-[#fef5ea] border border-[#fae2c8] text-[#c26d18] hover:bg-[#fdecd5] transition shadow-2xs"
           >
             <Zap className="w-3.5 h-3.5 fill-[#d97706] text-[#d97706]" />
             <span>140 Credits</span>
@@ -96,8 +96,10 @@ export default function Navbar() {
 
           {/* Post a Skill Button */}
           <Link
-            to="/signup"
-            className="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[#4338ca] hover:bg-[#3730a3] active:scale-[0.98] transition-all rounded-xl sm:rounded-2xl shadow-sm shadow-indigo-600/20"
+            to="/post-skill"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-current={location.pathname === '/post-skill' ? 'page' : undefined}
+            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm font-bold text-white bg-[#4338ca] hover:bg-[#3730a3] active:scale-[0.98] transition-all rounded-xl sm:rounded-2xl shadow-sm shadow-indigo-600/20"
           >
             Post a Skill
           </Link>
@@ -106,7 +108,7 @@ export default function Navbar() {
           <button
             onClick={toggleDarkMode}
             title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className="p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition"
+            className="hidden sm:block p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition"
           >
             {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-slate-600" />}
           </button>
@@ -155,7 +157,7 @@ export default function Navbar() {
                   My Profile
                 </Link>
                 <Link
-                  to="/signup"
+                  to="/post-skill"
                   className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#3424d6]"
                 >
                   <PlusCircle className="w-4 h-4 text-slate-400" />
@@ -175,7 +177,7 @@ export default function Navbar() {
           {/* Mobile menu trigger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 ml-1"
+            className="lg:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 ml-1"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -186,7 +188,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && !isAuthPage && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-2">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-2">
           <Link
             to="/explore"
             onClick={() => setMobileMenuOpen(false)}
@@ -229,7 +231,7 @@ export default function Navbar() {
               Sign In
             </Link>
             <Link
-              to="/signup"
+              to="/post-skill"
               onClick={() => setMobileMenuOpen(false)}
               className="px-4 py-2 text-xs font-bold text-white bg-[#4338ca] rounded-xl"
             >
