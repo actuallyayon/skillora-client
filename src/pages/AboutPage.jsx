@@ -14,7 +14,7 @@ const developers = [
   {
     name: 'Emama Jahan Naza',
     role: 'Frontend Developer',
-    image: 'https://i.ibb.co/jZr9QG8T/skillora-developer-naza.jpg',
+    image: 'https://i.ibb.co/xq23NQ1D/skillora-developer-naza-2026.jpg',
     portrait: true,
     linkedin: 'https://www.linkedin.com/in/emamanaza/',
     github: 'https://github.com/emamanaza',
