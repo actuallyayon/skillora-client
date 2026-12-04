@@ -401,7 +401,7 @@ export default function ExplorePage() {
                   <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
                     <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700">{skillCategories.find(({ value }) => value === skill.category)?.label || skill.category}</span>
                     {skill.premium && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">Premium member</span>}
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">Member listing</span>
+                    <span className={`rounded-full px-2.5 py-1 ${skill.sampleData ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'}`}>{skill.sampleData ? 'Sample listing · preview only' : 'Member listing'}</span>
                   </div>
                   <h3 className="mb-1 text-sm font-bold text-slate-900">{skill.title}</h3>
                   <p className="mb-3 text-xs text-slate-500">{skill.level} · {skillFormats[skill.format]}</p>
@@ -419,7 +419,9 @@ export default function ExplorePage() {
                     {skill.barter && <span className="text-emerald-700">Direct barter available</span>}
                   </div>
                   <div className="mt-4">
-                    {user?.id === skill.ownerId ? (
+                    {skill.sampleData ? (
+                      <span className="text-xs text-slate-500">This sample listing is for preview only.</span>
+                    ) : user?.id === skill.ownerId ? (
                       <Link to="/profile/offerings" className="inline-flex rounded-xl bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700">Your listing · View offered skills</Link>
                     ) : user?.role === 'admin' ? (
                       <span className="text-xs text-slate-500">Sign in as a member to request an exchange.</span>
