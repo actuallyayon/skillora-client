@@ -84,13 +84,9 @@ export default function SignupPage() {
         {/* Left Form Card (7 cols) */}
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-9 shadow-xl shadow-slate-200/60 border border-slate-100 flex flex-col justify-between">
           <div>
-            {/* Header with active badge */}
+            {/* Header */}
             <div className="flex items-start justify-between mb-5 flex-wrap gap-2">
               <SkilloraLogo size="md" showSubtitle={true} />
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                <span>4,812 active sessions today</span>
-              </div>
             </div>
 
             {/* Segmented Tab */}
