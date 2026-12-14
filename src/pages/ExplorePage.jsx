@@ -73,7 +73,7 @@ export default function ExplorePage() {
 
   // Filtering logic
   const filteredSkills = useMemo(() => {
-    const localSkills = publishedSkills.map((offering) => ({
+    const localSkills = publishedSkills.filter((offering) => !offering.sampleData).map((offering) => ({
       ...offering,
       local: true,
       mentorName: offering.ownerName || 'Skillora member',
@@ -164,7 +164,7 @@ export default function ExplorePage() {
 
             <div className="flex items-center rounded-2xl border border-slate-200/80 bg-white px-5 py-3 self-start md:self-auto">
               <div className="text-left">
-                <div className="text-lg sm:text-xl font-extrabold text-[#302ae6] tracking-tight">{publishedSkills.length}</div>
+                <div className="text-lg sm:text-xl font-extrabold text-[#302ae6] tracking-tight">{publishedSkills.filter((skill) => !skill.sampleData).length}</div>
                 <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">PUBLISHED SKILLS</div>
               </div>
             </div>
